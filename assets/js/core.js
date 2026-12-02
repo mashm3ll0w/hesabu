@@ -11,6 +11,16 @@
   /* ---------- Calculator registry (drives menu, footer and home page) ---------- */
   const CALCS = [
     {
+      group: 'Savings & money',
+      blurb: 'Saving, sending and borrowing',
+      items: [
+        { href: '52-week-savings-calculator.html', name: '52-week savings challenge', desc: 'Your week-by-week plan, plus exactly what to set aside each month if you are paid monthly.', icon: 'jar', tags: 'save savings challenge ziidi monthly', featured: 'Most popular', example: ['KES 100 a week', 'KES 137,800 in a year', 'or KES 11,483 a month on a salary'] },
+        { href: 'mpesa-calculator.html', name: 'M-PESA charges', desc: 'Sending, agent withdrawal and ATM fees for any amount.', icon: 'phone', tags: 'mpesa safaricom send withdraw fees tariff' },
+        { href: 'mshwari-calculator.html', name: 'Mobile loans', desc: 'M-Shwari, KCB M-PESA, Timiza and Tala costs, side by side.', icon: 'coins', tags: 'mshwari kcb timiza tala loan' },
+        { href: 'car-loan-calculator.html', name: 'Car loan', desc: 'Monthly repayments, a full schedule and how much car you can afford.', icon: 'car', tags: 'auto vehicle asset finance' }
+      ]
+    },
+    {
       group: 'Pay & tax',
       blurb: 'Payslip deductions and tax',
       items: [
@@ -18,16 +28,6 @@
         { href: 'nssf-calculator.html', name: 'NSSF', desc: 'Tier I and Tier II pension contributions for you and your employer.', icon: 'shield', tags: 'pension tier' },
         { href: 'shif-calculator.html', name: 'SHIF', desc: 'Your 2.75% Social Health Insurance contribution, with the KES 300 floor.', icon: 'health', tags: 'sha nhif health insurance' },
         { href: 'vat-calculator.html', name: 'VAT', desc: 'Add or strip 16% VAT, withholding VAT and VAT payable to KRA.', icon: 'receipt', tags: 'kra tax invoice withholding' }
-      ]
-    },
-    {
-      group: 'Money & loans',
-      blurb: 'Saving, sending and borrowing',
-      items: [
-        { href: '52-week-savings-calculator.html', name: '52-week savings challenge', desc: 'Your week-by-week plan, plus exactly what to set aside each month if you are paid monthly.', icon: 'jar', tags: 'save savings challenge ziidi monthly', featured: 'Monthly plan' },
-        { href: 'mpesa-calculator.html', name: 'M-PESA charges', desc: 'Sending, agent withdrawal and ATM fees for any amount.', icon: 'phone', tags: 'mpesa safaricom send withdraw fees tariff' },
-        { href: 'mshwari-calculator.html', name: 'Mobile loans', desc: 'M-Shwari, KCB M-PESA, Timiza and Tala costs, side by side.', icon: 'coins', tags: 'mshwari kcb timiza tala loan' },
-        { href: 'car-loan-calculator.html', name: 'Car loan', desc: 'Monthly repayments, a full schedule and how much car you can afford.', icon: 'car', tags: 'auto vehicle asset finance' }
       ]
     },
     {
@@ -346,12 +346,14 @@
     const root = $('#calc-list');
     if (!root) return;
     root.innerHTML = CALCS.map(g =>
-      '<section class="group" data-group><div class="group-head"><h2>' + esc(g.group) + '</h2><span>' + esc(g.blurb) + '</span></div><div class="cards" style="--n:' + g.items.length + '">' +
+      '<section class="group" data-group><div class="group-head"><h2>' + esc(g.group) + '</h2><span>' + esc(g.blurb) + '</span></div><div class="cards" style="--n:' + g.items.filter(i => !i.example).length + '">' +
       g.items.map(i =>
-        '<a class="card" href="' + i.href + '" data-search="' + esc((i.name + ' ' + i.desc + ' ' + (i.tags || '')).toLowerCase()) + '">' +
+        '<a class="card' + (i.example ? ' card-feature' : '') + '" href="' + i.href + '" data-search="' + esc((i.name + ' ' + i.desc + ' ' + (i.tags || '')).toLowerCase()) + '">' +
         '<div class="card-top"><span class="card-icon">' + icon(i.icon) + '</span>' + icon('arrow', 'card-arrow') + '</div>' +
         (i.featured ? '<span class="featured">' + esc(i.featured) + '</span>' : '') +
-        '<h3>' + esc(i.name) + '</h3><p>' + esc(i.desc) + '</p></a>'
+        '<h3>' + esc(i.name) + '</h3><p>' + esc(i.desc) + '</p>' +
+        (i.example ? '<div class="feature-eg"><span>' + esc(i.example[0]) + '</span><span class="eq">→</span><strong>' + esc(i.example[1]) + '</strong><span class="alt">' + esc(i.example[2]) + '</span></div><span class="feature-cta">Plan my savings →</span>' : '') +
+        '</a>'
       ).join('') + '</div></section>'
     ).join('') + '<p class="no-results" hidden>No calculator matches that. Try “salary”, “tokens” or “loan”.</p>';
 
