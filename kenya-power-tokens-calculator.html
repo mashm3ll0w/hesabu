@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KPLC Tokens Calculator · How Many Units Will I Get? · Hesabu</title>
+  <meta name="description" content="Kenya Power prepaid tokens calculator: how many kWh units your money buys, what a number of units costs, and how much each appliance costs to run.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101211" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="KPLC Tokens Calculator">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/data/kplc.js"></script>
+  <script defer src="assets/js/calc/kplc.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div class="calc-head">
+    <div class="crumb"><a href="./">Calculators</a> / Power &amp; roads</div>
+    <h1>KPLC prepaid tokens</h1>
+    <p class="lede">How many units your money buys, what a number of units will cost, and what your appliances cost to run each month.</p>
+    <span class="updated">EPRA gazetted domestic tariffs</span>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel inputs" aria-label="Inputs">
+      <div class="tabs" role="tablist">
+        <button class="tab" data-tab="buy">Money → units</button>
+        <button class="tab" data-tab="plan">Units → money</button>
+        <button class="tab" data-tab="appliance">Appliance cost</button>
+      </div>
+
+      <form id="form-buy" data-panel="buy" novalidate>
+        <div class="field">
+          <label for="buy-amount">Amount you'll spend</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="buy-amount" data-money value="1000"></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="buy-amount" data-value="200">200</button>
+            <button type="button" class="chip" data-fill="buy-amount" data-value="500">500</button>
+            <button type="button" class="chip" data-fill="buy-amount" data-value="1000" aria-pressed="true">1,000</button>
+            <button type="button" class="chip" data-fill="buy-amount" data-value="2000">2,000</button>
+            <button type="button" class="chip" data-fill="buy-amount" data-value="5000">5,000</button>
+          </div>
+        </div>
+        <div class="error" id="buy-error" role="alert">Enter an amount above zero.</div>
+      </form>
+
+      <form id="form-plan" data-panel="plan" novalidate hidden>
+        <div class="field">
+          <label for="plan-units">Units you need</label>
+          <div class="input input-lg"><input id="plan-units" data-money value="100"><span class="suffix">kWh</span></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="plan-units" data-value="30">30</button>
+            <button type="button" class="chip" data-fill="plan-units" data-value="50">50</button>
+            <button type="button" class="chip" data-fill="plan-units" data-value="100" aria-pressed="true">100</button>
+            <button type="button" class="chip" data-fill="plan-units" data-value="200">200</button>
+          </div>
+        </div>
+        <div class="error" id="plan-error" role="alert">Enter a number of units above zero.</div>
+      </form>
+
+      <form id="form-app" data-panel="appliance" novalidate hidden>
+        <div class="field"><label for="app-cat">Category</label><div class="input select"><select id="app-cat"></select></div></div>
+        <div class="field"><label for="app-name">Appliance</label><div class="input select"><select id="app-name"></select></div></div>
+        <div class="row-2">
+          <div class="field"><label for="app-watts">Power</label><div class="input"><input id="app-watts" data-money><span class="suffix">W</span></div></div>
+          <div class="field"><label for="app-qty">How many</label><div class="input"><input id="app-qty" data-money value="1"></div></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="app-hours">Hours a day</label><div class="input"><input id="app-hours" data-money></div></div>
+          <div class="field"><label for="app-days">Days a month</label><div class="input"><input id="app-days" data-money value="30"></div></div>
+        </div>
+        <span class="hint" style="display:block;font-size:13px;color:var(--ink-3);margin-top:-6px">Typical values fill in when you pick an appliance. Check the label on yours for its exact wattage.</span>
+        <div class="error" id="app-error" role="alert">Enter watts, hours (0–24) and days (1–31).</div>
+      </form>
+
+      <form id="kp-settings" novalidate style="margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)">
+        <div class="field">
+          <span class="label">Your tariff band</span>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="kp-cat" value="ordinary2" checked><span>Ordinary 2<small>Use more than 100 units a month (most homes)</small></span></label>
+            <label class="choice"><input type="radio" name="kp-cat" value="ordinary1"><span>Ordinary 1<small>31 to 100 units a month</small></span></label>
+            <label class="choice"><input type="radio" name="kp-cat" value="lifeline"><span>Lifeline<small>Up to 30 units a month</small></span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="kp-month">Month</label>
+          <div class="input"><input id="kp-month" type="month"></div>
+          <span class="hint">We use the latest gazetted rates on or before this month.</span>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <div data-result="buy">
+        <div class="hero"><div class="hero-label">You'll get about</div><div class="hero-value" id="buy-hero">—</div><div class="hero-sub" id="buy-sub"></div></div>
+        <div class="res-body">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Pays for electricity</div><div class="stat-value" id="buy-energy">—</div></div>
+            <div class="stat"><div class="stat-label">Levies, charges &amp; VAT</div><div class="stat-value" id="buy-other">—</div></div>
+          </div>
+          <h3 class="section-title">Where your money goes</h3>
+          <ul class="ledger" id="buy-ledger"></ul>
+          <p class="fineprint" id="buy-rate"></p>
+          <div class="share"></div>
+        </div>
+      </div>
+
+      <div data-result="plan" hidden>
+        <div class="hero"><div class="hero-label">Buy tokens worth</div><div class="hero-value" id="plan-hero">—</div><div class="hero-sub" id="plan-sub"></div></div>
+        <div class="res-body">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Electricity</div><div class="stat-value" id="plan-energy">—</div></div>
+            <div class="stat"><div class="stat-label">Levies, charges &amp; VAT</div><div class="stat-value" id="plan-other">—</div></div>
+          </div>
+          <h3 class="section-title">Breakdown</h3>
+          <ul class="ledger" id="plan-ledger"></ul>
+          <p class="fineprint" id="plan-rate"></p>
+          <div class="share"></div>
+        </div>
+      </div>
+
+      <div data-result="appliance" hidden>
+        <div class="hero"><div class="hero-label">Costs per month</div><div class="hero-value" id="app-hero">—</div><div class="hero-sub" id="app-sub"></div></div>
+        <div class="res-body">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Units per month</div><div class="stat-value" id="app-kwh">—</div></div>
+            <div class="stat"><div class="stat-label">Per day used</div><div class="stat-value" id="app-day">—</div></div>
+            <div class="stat"><div class="stat-label">Per year</div><div class="stat-value" id="app-year">—</div></div>
+            <div class="stat"><div class="stat-label">Of a typical 200 kWh home</div><div class="stat-value" id="app-share">—</div></div>
+          </div>
+          <p class="fineprint" id="app-rate"></p>
+          <div class="share"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <div>
+        <h2>What's in a unit's price</h2>
+        <p>Each kWh you buy includes the energy charge plus pass-through costs that EPRA updates every month: fuel cost, foreign exchange (FERFA) and inflation adjustments, and the WaRMA, EPRA and REP levies. VAT is charged at 16% on the energy and fuel cost.</p>
+        <div class="formula">units = amount ÷ all-in cost per kWh</div>
+      </div>
+      <div class="faq">
+        <h2>Questions</h2>
+        <details><summary>Why did I get fewer units than last month?</summary><p>The fuel cost and forex charges change every month, and your band can change too. If you used more than 100 units last month, you pay the higher Ordinary 2 rate.</p></details>
+        <details><summary>Which band am I in?</summary><p>It depends on how much you use in a month. Up to 30 kWh is Lifeline, 31 to 100 kWh is Ordinary 1, and over 100 kWh is Ordinary 2.</p></details>
+        <details><summary>Does buying more at once save money?</summary><p>No. The price per unit is the same however much you buy. What matters is your monthly usage band.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

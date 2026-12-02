@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nairobi Expressway Toll Calculator · Fares by Entry &amp; Exit · Hesabu</title>
+  <meta name="description" content="Nairobi Expressway toll calculator: the fare for any entry and exit, by vehicle class, plus daily, monthly and yearly commuting costs.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101211" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Nairobi Expressway Toll Calculator">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/calc/expressway.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div class="calc-head">
+    <div class="crumb"><a href="./">Calculators</a> / Power &amp; roads</div>
+    <h1>Nairobi Expressway tolls</h1>
+    <p class="lede">Pick where you get on and off to see the toll for your vehicle, and what a daily commute adds up to.</p>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel inputs" aria-label="Inputs">
+      <form id="form-ex" novalidate>
+        <div class="field">
+          <span class="label">Direction</span>
+          <div class="choices inline">
+            <label class="choice"><input type="radio" name="dir" value="east" checked><span>To Westlands<small>From Mlolongo side</small></span></label>
+            <label class="choice"><input type="radio" name="dir" value="west"><span>To Mlolongo<small>From Westlands side</small></span></label>
+          </div>
+        </div>
+
+        <div class="stations" id="stations" aria-hidden="true"></div>
+
+        <div class="row-2">
+          <div class="field"><label for="entry">Get on at</label><div class="input select"><select id="entry"></select></div></div>
+          <div class="field"><label for="exit">Get off at</label><div class="input select"><select id="exit"></select></div></div>
+        </div>
+
+        <div class="field">
+          <span class="label">Vehicle</span>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="veh" value="3" checked><span>Class 3: car, saloon, small van<small>Two axles, light vehicle</small></span></label>
+            <label class="choice"><input type="radio" name="veh" value="4"><span>Class 4: high-bonnet / SUV, minibus<small>1.5 × Class 3 fare</small></span></label>
+            <label class="choice"><input type="radio" name="veh" value="5"><span>Class 5: truck or bus, 2–3 axles<small>4 × Class 3 fare</small></span></label>
+            <label class="choice"><input type="radio" name="veh" value="6"><span>Class 6: heavy truck, 4+ axles<small>5 × Class 3 fare</small></span></label>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <span class="label">Trips</span>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="trip" value="1"><span>One way</span></label>
+              <label class="choice"><input type="radio" name="trip" value="2" checked><span>Return</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="days">Days</label>
+            <div class="input"><input id="days" data-money value="1"></div>
+            <div class="chips">
+              <button type="button" class="chip" data-fill="days" data-value="1" aria-pressed="true">1</button>
+              <button type="button" class="chip" data-fill="days" data-value="5">5</button>
+              <button type="button" class="chip" data-fill="days" data-value="22">22</button>
+            </div>
+          </div>
+        </div>
+        <div class="error" id="ex-error" role="alert">Choose where you get on and off, and enter at least 1 day.</div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <div class="hero">
+        <div class="hero-label" id="x-label">Total toll</div>
+        <div class="hero-value" id="x-total">—</div>
+        <div class="hero-sub" id="x-sub"></div>
+      </div>
+      <div class="res-body">
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Per trip</div><div class="stat-value" id="x-trip">—</div></div>
+          <div class="stat"><div class="stat-label">Per day</div><div class="stat-value" id="x-day">—</div></div>
+        </div>
+
+        <h3 class="section-title">If you commute daily (return trips)</h3>
+        <ul class="ledger" id="x-proj"></ul>
+
+        <h3 class="section-title">By payment method</h3>
+        <ul class="ledger" id="x-pay"></ul>
+        <p class="fineprint">Tag (ETC) and card (MTC) totals are estimates assuming about 2% off cash. Fares are set by the operator and may change.</p>
+        <div class="share"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <div>
+        <h2>How tolls are set</h2>
+        <p>The base fare is for a Class 3 vehicle and depends on how far you travel between your entry and exit. Bigger vehicles pay a multiple of it: 1.5× for Class 4, 4× for Class 5 and 5× for Class 6.</p>
+        <div class="formula">toll = base fare × class multiplier × trips</div>
+      </div>
+      <div class="faq">
+        <h2>Questions</h2>
+        <details><summary>Can I get off anywhere?</summary><p>No. Some entry and exit pairs aren't possible. The “Get off at” list only shows the exits you can reach from your entry.</p></details>
+        <details><summary>How can I pay?</summary><p>Cash, a prepaid card (MTC) or an electronic tag (ETC). Tags are fastest because you don't stop at the booth.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

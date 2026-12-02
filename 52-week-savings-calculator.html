@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>52-Week Savings Challenge Calculator (Kenya) · Weekly & Monthly Plan · Hesabu</title>
+  <meta name="description" content="Plan the 52-week money challenge in KES. See your weekly deposits, total saved, and exactly how much to save each month if you are paid monthly.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101211" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="52-Week Savings Challenge Calculator (Kenya)">
+  <meta property="og:description" content="Your week-by-week savings plan, plus the monthly amount that reaches the same goal.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/calc/savings.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div class="calc-head">
+    <div class="crumb"><a href="./">Calculators</a> / Money &amp; loans</div>
+    <h1>52-week savings challenge</h1>
+    <p class="lede">Save a little more every week for a year. Enter your starting amount or your goal, and see the weekly plan, plus what to put aside each month if you are paid monthly.</p>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel inputs" aria-label="Inputs">
+      <div class="tabs" role="tablist">
+        <button class="tab" data-tab="plan">52-week plan</button>
+        <button class="tab" data-tab="interest">Earn interest on it</button>
+      </div>
+
+      <form id="form-plan" data-panel="plan" novalidate>
+        <div class="field">
+          <span class="label">Start from</span>
+          <div class="choices inline">
+            <label class="choice"><input type="radio" name="mode" value="base" checked><span>A weekly amount<small>Week 1 = this, week 2 = double…</small></span></label>
+            <label class="choice"><input type="radio" name="mode" value="goal"><span>A savings goal<small>We work out week 1 for you</small></span></label>
+          </div>
+        </div>
+
+        <div class="field" id="field-base">
+          <label for="base">Week 1 amount</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="base" data-money value="100"></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="base" data-value="50">50</button>
+            <button type="button" class="chip" data-fill="base" data-value="100" aria-pressed="true">100</button>
+            <button type="button" class="chip" data-fill="base" data-value="200">200</button>
+            <button type="button" class="chip" data-fill="base" data-value="500">500</button>
+            <button type="button" class="chip" data-fill="base" data-value="1000">1,000</button>
+          </div>
+          <span class="hint">Each week you save one more of this amount: week 2 is 2×, week 52 is 52×.</span>
+        </div>
+
+        <div class="field" id="field-goal" hidden>
+          <label for="goal">What do you want to have after 52 weeks?</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="goal" data-money value="200000"></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="goal" data-value="50000">50,000</button>
+            <button type="button" class="chip" data-fill="goal" data-value="100000">100,000</button>
+            <button type="button" class="chip" data-fill="goal" data-value="200000" aria-pressed="true">200,000</button>
+            <button type="button" class="chip" data-fill="goal" data-value="500000">500,000</button>
+            <button type="button" class="chip" data-fill="goal" data-value="1000000">1,000,000</button>
+          </div>
+          <span class="hint">The challenge always adds up to 1,378 × your week 1 amount.</span>
+        </div>
+
+        <div class="error" id="plan-error" role="alert">Enter an amount greater than zero.</div>
+
+        <div class="aside-note">
+          <strong>Paid monthly?</strong> Weekly deposits can be hard to keep up when your salary comes once a month. The results show a monthly amount that gets you to the same total.
+        </div>
+      </form>
+
+      <form id="form-interest" data-panel="interest" novalidate hidden>
+        <div class="field">
+          <label for="balance">Savings balance</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="balance" data-money value="137800"></div>
+          <div class="chips">
+            <button type="button" class="chip" id="use-total" data-fill="balance" data-value="137800">Use my challenge total</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rate">Annual interest rate</label>
+          <div class="input"><input id="rate" data-money value="6.39"><span class="suffix">% p.a.</span></div>
+          <span class="hint">Ziidi and money market fund rates change often. Check the current rate in your app.</span>
+        </div>
+        <div class="error" id="interest-error" role="alert">Enter a balance above zero and a valid rate.</div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <!-- PLAN -->
+      <div data-result="plan">
+        <div class="hero">
+          <div class="hero-label">After 52 weeks you'll have</div>
+          <div class="hero-value" id="p-total">—</div>
+          <div class="hero-sub" id="p-sub"></div>
+        </div>
+        <div class="res-body">
+          <div class="callout">
+            <div class="callout-kicker">If you're paid monthly</div>
+            <div class="callout-title">Save <span class="big" id="p-monthly">—</span> every month</div>
+            <p id="p-monthly-note"></p>
+          </div>
+
+          <h3 class="section-title" style="margin-top:22px">Weekly summary</h3>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Week 1 deposit</div><div class="stat-value" id="p-min">—</div></div>
+            <div class="stat"><div class="stat-label">Week 52 deposit</div><div class="stat-value" id="p-max">—</div></div>
+            <div class="stat"><div class="stat-label">Average per week</div><div class="stat-value" id="p-avg">—</div></div>
+            <div class="stat"><div class="stat-label">Halfway (week 26)</div><div class="stat-value" id="p-half">—</div><div class="stat-sub" id="p-half-sub"></div></div>
+          </div>
+
+          <h3 class="section-title">Month by month</h3>
+          <p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">Two ways to save monthly. <strong>Equal</strong> is the same amount each payday. <strong>Stepped</strong> follows the challenge: each month you deposit that month's weeks in one go, using a 4-4-5 week pattern per quarter.</p>
+          <div class="table-scroll">
+            <table class="data" id="p-months"></table>
+          </div>
+
+          <details class="more">
+            <summary>All 52 weeks</summary>
+            <div><div class="table-scroll"><table class="data" id="p-weeks"></table></div></div>
+          </details>
+
+          <div class="share"></div>
+          <p class="fineprint">Total = week 1 amount × (52 × 53 ÷ 2) = week 1 amount × 1,378. Monthly figures are rounded to the cent. Last month absorbs any rounding difference.</p>
+        </div>
+      </div>
+
+      <!-- INTEREST -->
+      <div data-result="interest" hidden>
+        <div class="hero">
+          <div class="hero-label">Interest in one year</div>
+          <div class="hero-value" id="i-year">—</div>
+          <div class="hero-sub" id="i-sub"></div>
+        </div>
+        <div class="res-body">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Per day</div><div class="stat-value" id="i-day">—</div></div>
+            <div class="stat"><div class="stat-label">Per month (30 days)</div><div class="stat-value" id="i-month">—</div></div>
+            <div class="stat wide good"><div class="stat-label">Balance after a year</div><div class="stat-value" id="i-after">—</div></div>
+          </div>
+
+          <div class="callout" id="i-challenge">
+            <div class="callout-kicker">During the challenge</div>
+            <div class="callout-title" id="i-ch-title">—</div>
+            <p id="i-ch-note"></p>
+          </div>
+
+          <div class="share"></div>
+          <p class="fineprint">Daily interest = balance × rate ÷ days in the year. Figures are before any withholding tax and assume the rate stays the same. Actual earnings vary.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <div>
+        <h2>How the challenge works</h2>
+        <p>You save your starting amount in week 1, twice that in week 2, three times in week 3, and so on until week 52. With KES 100 you finish the year with KES 137,800.</p>
+        <p>Weekly deposits suit people with daily or weekly income. On a monthly salary it is easier to save the same total in 12 deposits on payday. The monthly figure above does that.</p>
+        <div class="formula">Total        = week 1 × 1,378
+Equal month  = total ÷ 12
+Stepped month = week 1 × (sum of that month's week numbers)</div>
+      </div>
+      <div class="faq">
+        <h2>Questions</h2>
+        <details><summary>Why does the stepped plan get bigger each month?</summary><p>It copies the challenge: later weeks are bigger, so later months are bigger. It starts very easy, but month 12 is about 25 times month 1. If a big December deposit worries you, use the equal amount.</p></details>
+        <details><summary>Can I do the challenge in reverse?</summary><p>Yes. Start with the week 52 amount and work down. The total is the same, and you make the biggest deposits early while you're keen. The monthly equal amount is the same too.</p></details>
+        <details><summary>Where should I keep the money?</summary><p>Somewhere you can't easily spend it but that still earns something, such as a money market fund, Ziidi or a locked savings account. Use the “Earn interest on it” tab to estimate what it could earn.</p></details>
+        <details><summary>What if I miss a week?</summary><p>Add it to the next deposit, or pick any unticked week you can afford that day. What matters is that all 52 amounts get saved.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

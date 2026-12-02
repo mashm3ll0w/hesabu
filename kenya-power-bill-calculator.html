@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KPLC Postpaid Bill Calculator · Kenya Power Electricity Cost · Hesabu</title>
+  <meta name="description" content="Estimate your Kenya Power postpaid bill from the units you use, with every charge, levy and VAT itemised. Plus appliance running costs.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101211" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="KPLC Postpaid Bill Calculator">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/data/kplc.js"></script>
+  <script defer src="assets/js/calc/kplc.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div class="calc-head">
+    <div class="crumb"><a href="./">Calculators</a> / Power &amp; roads</div>
+    <h1>KPLC postpaid bill</h1>
+    <p class="lede">Turn the units on your meter into a bill estimate, with every charge itemised, or find out what each appliance costs you a month.</p>
+    <span class="updated">EPRA gazetted domestic tariffs</span>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel inputs" aria-label="Inputs">
+      <div class="tabs" role="tablist">
+        <button class="tab" data-tab="bill">Monthly bill</button>
+        <button class="tab" data-tab="appliance">Appliance cost</button>
+      </div>
+
+      <form id="form-bill" data-panel="bill" novalidate>
+        <div class="field">
+          <label for="bill-units">Units used this month</label>
+          <div class="input input-lg"><input id="bill-units" data-money value="150"><span class="suffix">kWh</span></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="bill-units" data-value="30">30</button>
+            <button type="button" class="chip" data-fill="bill-units" data-value="50">50</button>
+            <button type="button" class="chip" data-fill="bill-units" data-value="100">100</button>
+            <button type="button" class="chip" data-fill="bill-units" data-value="150" aria-pressed="true">150</button>
+            <button type="button" class="chip" data-fill="bill-units" data-value="300">300</button>
+          </div>
+          <span class="hint">Current reading minus previous reading on your bill.</span>
+        </div>
+        <div class="error" id="bill-error" role="alert">Enter the units you used.</div>
+      </form>
+
+      <form id="form-app" data-panel="appliance" novalidate hidden>
+        <div class="field"><label for="app-cat">Category</label><div class="input select"><select id="app-cat"></select></div></div>
+        <div class="field"><label for="app-name">Appliance</label><div class="input select"><select id="app-name"></select></div></div>
+        <div class="row-2">
+          <div class="field"><label for="app-watts">Power</label><div class="input"><input id="app-watts" data-money><span class="suffix">W</span></div></div>
+          <div class="field"><label for="app-qty">How many</label><div class="input"><input id="app-qty" data-money value="1"></div></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="app-hours">Hours a day</label><div class="input"><input id="app-hours" data-money></div></div>
+          <div class="field"><label for="app-days">Days a month</label><div class="input"><input id="app-days" data-money value="30"></div></div>
+        </div>
+        <span class="hint" style="display:block;font-size:13px;color:var(--ink-3);margin-top:-6px">Typical values fill in when you pick an appliance. Check the label on yours for its exact wattage.</span>
+        <div class="error" id="app-error" role="alert">Enter watts, hours (0–24) and days (1–31).</div>
+      </form>
+
+      <form id="kp-settings" novalidate style="margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)">
+        <div class="field">
+          <span class="label">Tariff band</span>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="kp-cat" value="auto" checked><span>Work it out from my units<small>≤30 Lifeline · 31–100 Ordinary 1 · over 100 Ordinary 2</small></span></label>
+            <label class="choice"><input type="radio" name="kp-cat" value="ordinary2"><span>Ordinary 2</span></label>
+            <label class="choice"><input type="radio" name="kp-cat" value="ordinary1"><span>Ordinary 1</span></label>
+            <label class="choice"><input type="radio" name="kp-cat" value="lifeline"><span>Lifeline</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="kp-month">Billing month</label>
+          <div class="input"><input id="kp-month" type="month"></div>
+          <span class="hint">We use the latest gazetted rates on or before this month.</span>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <div data-result="bill">
+        <div class="hero"><div class="hero-label">Estimated bill</div><div class="hero-value" id="bill-hero">—</div><div class="hero-sub" id="bill-sub"></div></div>
+        <div class="res-body">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Electricity</div><div class="stat-value" id="bill-energy">—</div></div>
+            <div class="stat"><div class="stat-label">Levies, charges &amp; VAT</div><div class="stat-value" id="bill-other">—</div></div>
+          </div>
+          <h3 class="section-title">Itemised</h3>
+          <ul class="ledger" id="bill-ledger"></ul>
+          <p class="fineprint" id="bill-rate"></p>
+          <div class="share"></div>
+        </div>
+      </div>
+
+      <div data-result="appliance" hidden>
+        <div class="hero"><div class="hero-label">Costs per month</div><div class="hero-value" id="app-hero">—</div><div class="hero-sub" id="app-sub"></div></div>
+        <div class="res-body">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Units per month</div><div class="stat-value" id="app-kwh">—</div></div>
+            <div class="stat"><div class="stat-label">Per day used</div><div class="stat-value" id="app-day">—</div></div>
+            <div class="stat"><div class="stat-label">Per year</div><div class="stat-value" id="app-year">—</div></div>
+            <div class="stat"><div class="stat-label">Of a typical 200 kWh home</div><div class="stat-value" id="app-share">—</div></div>
+          </div>
+          <p class="fineprint" id="app-rate"></p>
+          <div class="share"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <div>
+        <h2>How your bill is made up</h2>
+        <p>The energy charge depends on your band. The fuel cost, forex (FERFA) and inflation adjustments change monthly. The WaRMA, EPRA and REP levies are small fixed amounts per unit. VAT at 16% applies to the energy and fuel cost.</p>
+        <p>Your actual bill may also carry arrears, adjustments or a different reading date.</p>
+      </div>
+      <div class="faq">
+        <h2>Questions</h2>
+        <details><summary>Why is my bill higher than the units suggest?</summary><p>Check for estimated readings, unpaid balances carried forward, or a reading period longer than a month.</p></details>
+        <details><summary>Is postpaid cheaper than prepaid?</summary><p>No. The per-unit price is the same. Prepaid just makes it easier to control spending.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

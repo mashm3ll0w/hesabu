@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VAT Calculator Kenya (16%) · Add, Remove, Withholding &amp; Payable · Hesabu</title>
+  <meta name="description" content="Kenya VAT calculator: add 16% VAT, remove VAT from an inclusive price, work out withholding VAT and your net VAT payable to KRA.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101211" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="VAT Calculator Kenya">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/calc/vat.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div class="calc-head">
+    <div class="crumb"><a href="./">Calculators</a> / Pay &amp; tax</div>
+    <h1>VAT calculator</h1>
+    <p class="lede">Add VAT to a price, strip it out of a receipt, check withholding VAT on an invoice, or estimate what you owe KRA this month.</p>
+    <span class="updated">Standard rate 16%</span>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel inputs" aria-label="Inputs">
+      <div class="tabs" role="tablist">
+        <button class="tab" data-tab="basic">Add / remove VAT</button>
+        <button class="tab" data-tab="withholding">Withholding VAT</button>
+        <button class="tab" data-tab="payable">VAT payable</button>
+      </div>
+
+      <!-- BASIC -->
+      <form id="form-basic" data-panel="basic" novalidate>
+        <div class="field">
+          <span class="label">I want to</span>
+          <div class="choices inline">
+            <label class="choice"><input type="radio" name="b-mode" value="add" checked><span>Add VAT<small>Price is before VAT</small></span></label>
+            <label class="choice"><input type="radio" name="b-mode" value="remove"><span>Remove VAT<small>Price already includes VAT</small></span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="b-amount">Amount</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="b-amount" data-money value="10000"></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="b-amount" data-value="1000">1,000</button>
+            <button type="button" class="chip" data-fill="b-amount" data-value="10000" aria-pressed="true">10,000</button>
+            <button type="button" class="chip" data-fill="b-amount" data-value="50000">50,000</button>
+            <button type="button" class="chip" data-fill="b-amount" data-value="100000">100,000</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="b-rate">VAT rate</label>
+          <div class="input"><input id="b-rate" data-money value="16"><span class="suffix">%</span></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="b-rate" data-value="16" aria-pressed="true">16% standard</button>
+            <button type="button" class="chip" data-fill="b-rate" data-value="8">8% fuel / LPG</button>
+            <button type="button" class="chip" data-fill="b-rate" data-value="0">0% zero-rated</button>
+          </div>
+        </div>
+        <div class="error" id="basic-error" role="alert">Enter an amount and a VAT rate.</div>
+      </form>
+
+      <!-- WITHHOLDING -->
+      <form id="form-withholding" data-panel="withholding" novalidate hidden>
+        <div class="field">
+          <span class="label">The invoice amount is</span>
+          <div class="choices inline">
+            <label class="choice"><input type="radio" name="wh-basis" value="exclusive" checked><span>Before VAT</span></label>
+            <label class="choice"><input type="radio" name="wh-basis" value="inclusive"><span>Including VAT</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="wh-amount">Invoice amount</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="wh-amount" data-money value="100000"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="wh-vat">VAT rate</label><div class="input"><input id="wh-vat" data-money value="16"><span class="suffix">%</span></div></div>
+          <div class="field"><label for="wh-rate">Withholding rate</label><div class="input"><input id="wh-rate" data-money value="2"><span class="suffix">%</span></div></div>
+        </div>
+        <span class="hint" style="display:block;font-size:13px;color:var(--ink-3)">Withholding VAT is usually 2% of the amount before VAT, withheld by appointed agents such as government bodies and large companies.</span>
+        <div class="error" id="wh-error" role="alert">Enter the invoice amount and both rates.</div>
+      </form>
+
+      <!-- PAYABLE -->
+      <form id="form-payable" data-panel="payable" novalidate hidden>
+        <div class="field">
+          <label for="pay-sales">Sales this period</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="pay-sales" data-money value="500000"></div>
+          <div class="choices inline" style="margin-top:8px">
+            <label class="choice"><input type="radio" name="sales-opt" value="excl" checked><span>Before VAT</span></label>
+            <label class="choice"><input type="radio" name="sales-opt" value="incl"><span>Including VAT</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pay-purch">Purchases with VAT invoices</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="pay-purch" data-money value="300000"></div>
+          <div class="choices inline" style="margin-top:8px">
+            <label class="choice"><input type="radio" name="purch-opt" value="excl" checked><span>Before VAT</span></label>
+            <label class="choice"><input type="radio" name="purch-opt" value="incl"><span>Including VAT</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pay-rate">VAT rate</label>
+          <div class="input"><input id="pay-rate" data-money value="16"><span class="suffix">%</span></div>
+        </div>
+        <div class="error" id="pay-error" role="alert">Enter your sales, purchases and VAT rate.</div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <div data-result="basic">
+        <div class="hero">
+          <div class="hero-label" id="b-label">Price including VAT</div>
+          <div class="hero-value" id="b-hero">—</div>
+          <div class="hero-sub" id="b-sub"></div>
+        </div>
+        <div class="res-body">
+          <ul class="ledger" id="b-ledger"></ul>
+          <div class="formula" id="b-formula"></div>
+          <div class="share"></div>
+        </div>
+      </div>
+
+      <div data-result="withholding" hidden>
+        <div class="hero">
+          <div class="hero-label">You'll receive</div>
+          <div class="hero-value" id="wh-hero">—</div>
+          <div class="hero-sub" id="wh-sub"></div>
+        </div>
+        <div class="res-body">
+          <ul class="ledger" id="wh-ledger"></ul>
+          <p class="fineprint">The withheld amount is paid to KRA by your customer and shows as a credit you can claim in your VAT return.</p>
+          <div class="share"></div>
+        </div>
+      </div>
+
+      <div data-result="payable" hidden>
+        <div class="hero">
+          <div class="hero-label" id="pay-label">VAT payable to KRA</div>
+          <div class="hero-value" id="pay-hero">—</div>
+          <div class="hero-sub" id="pay-sub"></div>
+        </div>
+        <div class="res-body">
+          <ul class="ledger" id="pay-ledger"></ul>
+          <div class="callout" id="pay-callout">
+            <div class="callout-kicker">Deadline</div>
+            <div class="callout-title" id="pay-due">—</div>
+            <p id="pay-note"></p>
+          </div>
+          <div class="share"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <div>
+        <h2>Formulas</h2>
+        <div class="formula">Add VAT:    VAT = price × 16%
+            total = price × 1.16
+
+Remove VAT: VAT = total × 16 ÷ 116
+            price = total ÷ 1.16
+
+Payable:    output VAT − input VAT</div>
+      </div>
+      <div class="faq">
+        <h2>Questions</h2>
+        <details><summary>When is VAT due?</summary><p>VAT returns and payment are due on or before the 20th of the month after the sale, through iTax.</p></details>
+        <details><summary>Who must register for VAT?</summary><p>Any business with taxable sales of KES 5 million or more in 12 months. Smaller businesses can register voluntarily.</p></details>
+        <details><summary>What if input VAT is more than output VAT?</summary><p>You have a credit. Carry it forward to reduce future VAT, or apply for a refund where the rules allow.</p></details>
+        <details><summary>What is withholding VAT?</summary><p>Appointed agents hold back part of the VAT on your invoice (commonly 2% of the pre-VAT amount) and pay it straight to KRA for you. You then claim it as a credit.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NSSF Calculator Kenya 2026 (Tier I &amp; Tier II) · Hesabu</title>
+  <meta name="description" content="Calculate NSSF contributions in Kenya for 2026: Tier I and Tier II, employee and employer share, monthly and yearly totals.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101211" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="NSSF Calculator Kenya 2026">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/calc/nssf.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div class="calc-head">
+    <div class="crumb"><a href="./">Calculators</a> / Pay &amp; tax</div>
+    <h1>NSSF contributions</h1>
+    <p class="lede">Your Tier I and Tier II pension contributions, and what your employer adds.</p>
+    <span class="updated">Year 4 rates, effective Feb 2026</span>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel inputs" aria-label="Inputs">
+      <form id="form-nssf" novalidate>
+        <div class="field">
+          <label for="pay">Pensionable pay per month</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="pay" data-money value="50000"></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="pay" data-value="9000">9,000</button>
+            <button type="button" class="chip" data-fill="pay" data-value="20000">20,000</button>
+            <button type="button" class="chip" data-fill="pay" data-value="50000" aria-pressed="true">50,000</button>
+            <button type="button" class="chip" data-fill="pay" data-value="108000">108,000 (cap)</button>
+            <button type="button" class="chip" data-fill="pay" data-value="150000">150,000</button>
+          </div>
+          <span class="hint">Usually your gross monthly pay.</span>
+        </div>
+        <div class="error" id="nssf-error" role="alert">Enter your monthly pay.</div>
+        <div class="aside-note"><strong>Limits for 2026:</strong> Tier I covers pay up to KES 9,000. Tier II covers pay from KES 9,001 to KES 108,000. Anything above KES 108,000 is not charged.</div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <div class="hero">
+        <div class="hero-label">You contribute per month</div>
+        <div class="hero-value" id="n-emp">—</div>
+        <div class="hero-sub" id="n-sub"></div>
+      </div>
+      <div class="res-body">
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Employer adds</div><div class="stat-value" id="n-er">—</div></div>
+          <div class="stat"><div class="stat-label">Total per month</div><div class="stat-value" id="n-total">—</div></div>
+          <div class="stat wide good"><div class="stat-label">Total saved per year (both shares)</div><div class="stat-value" id="n-year">—</div></div>
+        </div>
+        <h3 class="section-title">Breakdown</h3>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Tier</th><th>Pay counted</th><th>You</th><th>Employer</th></tr></thead>
+            <tbody id="n-rows"></tbody>
+          </table>
+        </div>
+        <div class="share"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <div>
+        <h2>How it's worked out</h2>
+        <p>NSSF is 6% from you and 6% from your employer. It applies to pay up to the upper earnings limit, in two tiers.</p>
+        <div class="formula">Tier I  = 6% × min(pay, 9,000)                 max 540
+Tier II = 6% × (min(pay, 108,000) − 9,000)     max 5,940
+You     = Tier I + Tier II                     max 6,480
+Employer matches you</div>
+      </div>
+      <div class="faq">
+        <h2>Questions</h2>
+        <details><summary>What if I earn less than KES 9,000?</summary><p>Only Tier I applies: 6% of your actual pay from you and the same from your employer. There is no Tier II.</p></details>
+        <details><summary>Does NSSF reduce my take-home pay?</summary><p>Your share does. It's deducted from your pay and also lowers your taxable income. Your employer's share is an extra cost to them and doesn't come out of your pay.</p></details>
+        <details><summary>What's the most anyone pays?</summary><p>KES 6,480 a month from you and KES 6,480 from your employer, KES 12,960 in total. That applies to anyone earning KES 108,000 or more.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

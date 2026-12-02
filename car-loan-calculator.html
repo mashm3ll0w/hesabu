@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Car Loan Calculator Kenya · Monthly Repayments &amp; Affordability · Hesabu</title>
+  <meta name="description" content="Kenya car loan calculator: monthly repayments, total interest and a full repayment schedule, plus how much car you can afford on your budget.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101211" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Car Loan Calculator Kenya">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/calc/carloan.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div class="calc-head">
+    <div class="crumb"><a href="./">Calculators</a> / Money &amp; loans</div>
+    <h1>Car loan</h1>
+    <p class="lede">See your monthly repayment and total interest on a car loan, or start from your budget to find the most you can spend on a car.</p>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel inputs" aria-label="Inputs">
+      <div class="tabs" role="tablist">
+        <button class="tab" data-tab="loan">Repayments</button>
+        <button class="tab" data-tab="afford">What can I afford?</button>
+      </div>
+
+      <form id="form-car" data-panel="loan" novalidate>
+        <div class="field">
+          <label for="price">Car price</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="price" data-money value="2500000"></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="price" data-value="1000000">1M</button>
+            <button type="button" class="chip" data-fill="price" data-value="1500000">1.5M</button>
+            <button type="button" class="chip" data-fill="price" data-value="2500000" aria-pressed="true">2.5M</button>
+            <button type="button" class="chip" data-fill="price" data-value="4000000">4M</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="deposit">Deposit</label>
+          <div class="input"><span class="affix">KES</span><input id="deposit" data-money value="500000"></div>
+          <div class="chips" id="dep-chips">
+            <button type="button" class="chip" data-pct="10">10%</button>
+            <button type="button" class="chip" data-pct="20">20%</button>
+            <button type="button" class="chip" data-pct="30">30%</button>
+            <button type="button" class="chip" data-pct="50">50%</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="range-head"><label for="rate">Interest rate</label><output id="rate-out">12.5% p.a.</output></div>
+          <input type="range" id="rate" min="8" max="25" step="0.1" value="12.5">
+        </div>
+        <div class="field">
+          <div class="range-head"><label for="term">Loan term</label><output id="term-out">48 months</output></div>
+          <input type="range" id="term" min="12" max="72" step="6" value="48">
+        </div>
+        <div class="error" id="car-error" role="alert">The deposit must be less than the car price.</div>
+      </form>
+
+      <form id="form-afford" data-panel="afford" novalidate hidden>
+        <div class="field">
+          <label for="budget">Monthly amount you can repay</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="budget" data-money value="50000"></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="budget" data-value="25000">25k</button>
+            <button type="button" class="chip" data-fill="budget" data-value="50000" aria-pressed="true">50k</button>
+            <button type="button" class="chip" data-fill="budget" data-value="75000">75k</button>
+            <button type="button" class="chip" data-fill="budget" data-value="100000">100k</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="a-deposit">Deposit you have</label>
+          <div class="input"><span class="affix">KES</span><input id="a-deposit" data-money value="300000"></div>
+        </div>
+        <div class="field">
+          <div class="range-head"><label for="a-rate">Interest rate</label><output id="a-rate-out">12.5% p.a.</output></div>
+          <input type="range" id="a-rate" min="8" max="25" step="0.1" value="12.5">
+        </div>
+        <div class="field">
+          <div class="range-head"><label for="a-term">Loan term</label><output id="a-term-out">48 months</output></div>
+          <input type="range" id="a-term" min="12" max="72" step="6" value="48">
+        </div>
+        <div class="error" id="afford-error" role="alert">Enter a monthly budget above zero.</div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <div data-result="loan">
+        <div class="hero">
+          <div class="hero-label">Monthly repayment</div>
+          <div class="hero-value" id="c-pmt">—</div>
+          <div class="hero-sub" id="c-sub"></div>
+        </div>
+        <div class="res-body">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Amount financed</div><div class="stat-value" id="c-fin">—</div></div>
+            <div class="stat"><div class="stat-label">Total interest</div><div class="stat-value" id="c-int">—</div></div>
+            <div class="stat"><div class="stat-label">Total repaid</div><div class="stat-value" id="c-rep">—</div></div>
+            <div class="stat"><div class="stat-label">Car's total cost</div><div class="stat-value" id="c-cost">—</div><div class="stat-sub">deposit + repayments</div></div>
+          </div>
+          <h3 class="section-title">Year by year</h3>
+          <div class="table-scroll"><table class="data" id="c-years"></table></div>
+          <details class="more">
+            <summary>Full monthly schedule</summary>
+            <div><div class="table-scroll"><table class="data" id="c-sched"></table></div></div>
+          </details>
+          <p class="fineprint">Reducing-balance loan with equal monthly payments. Insurance, tracking, valuation and bank fees are not included.</p>
+          <div class="share"></div>
+        </div>
+      </div>
+
+      <div data-result="afford" hidden>
+        <div class="hero">
+          <div class="hero-label">You can afford a car up to</div>
+          <div class="hero-value" id="a-max">—</div>
+          <div class="hero-sub" id="a-sub"></div>
+        </div>
+        <div class="res-body">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Comfortable (80%)</div><div class="stat-value" id="a-80">—</div></div>
+            <div class="stat"><div class="stat-label">Stretch (90%)</div><div class="stat-value" id="a-90">—</div></div>
+          </div>
+          <h3 class="section-title">Breakdown</h3>
+          <ul class="ledger" id="a-ledger"></ul>
+          <p class="fineprint">Leave room for insurance (about 3.5–5% of the car's value a year), fuel and service. That's why the 80% figure is the safer target.</p>
+          <div class="share"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <div>
+        <h2>The formula</h2>
+        <p>Banks and asset financiers in Kenya usually price car loans on a reducing balance: each month's interest is charged on what you still owe.</p>
+        <div class="formula">r = annual rate ÷ 12
+n = months
+payment = P × r ÷ (1 − (1 + r)^−n)</div>
+      </div>
+      <div class="faq">
+        <h2>Questions</h2>
+        <details><summary>How much deposit do I need?</summary><p>Most lenders want 10–30% of the car's value. A bigger deposit means smaller payments and less interest.</p></details>
+        <details><summary>Is a longer term better?</summary><p>It lowers the monthly payment but raises the total interest. Compare 48 and 60 months above to see the difference.</p></details>
+        <details><summary>What else should I budget for?</summary><p>Comprehensive insurance (required while the loan is running), a tracking device, valuation, logbook transfer and the lender's processing fee.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

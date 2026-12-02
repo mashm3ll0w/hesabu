@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PAYE &amp; Net Salary Calculator Kenya 2026 · Hesabu</title>
+  <meta name="description" content="Work out your take-home pay in Kenya: PAYE, NSSF Tier I and II, SHIF, Housing Levy, pension and insurance relief, plus your employer's total cost.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101211" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="PAYE & Net Salary Calculator Kenya">
+  <meta property="og:description" content="Take-home pay after PAYE, NSSF, SHIF and Housing Levy.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/calc/paye.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div class="calc-head">
+    <div class="crumb"><a href="./">Calculators</a> / Pay &amp; tax</div>
+    <h1>PAYE &amp; net salary</h1>
+    <p class="lede">See what lands in your account after PAYE, NSSF, SHIF and the Housing Levy, and what your employer pays on top.</p>
+    <span class="updated">2026 tax bands · NSSF Year 4 (Feb 2026)</span>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel inputs" aria-label="Inputs">
+      <div class="tabs" role="tablist">
+        <button class="tab" data-tab="net">Net salary</button>
+        <button class="tab" data-tab="raise">Pay rise</button>
+        <button class="tab" data-tab="projection">Over the years</button>
+        <button class="tab" data-tab="loan">Loan limit</button>
+      </div>
+
+      <!-- NET -->
+      <form id="form-net" data-panel="net" novalidate>
+        <div class="field">
+          <label for="salary">Basic salary per month</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="salary" data-money value="50000"></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="salary" data-value="30000">30k</button>
+            <button type="button" class="chip" data-fill="salary" data-value="50000" aria-pressed="true">50k</button>
+            <button type="button" class="chip" data-fill="salary" data-value="80000">80k</button>
+            <button type="button" class="chip" data-fill="salary" data-value="100000">100k</button>
+            <button type="button" class="chip" data-fill="salary" data-value="200000">200k</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="benefits">Allowances &amp; taxable benefits</label>
+          <div class="input"><span class="affix">KES</span><input id="benefits" data-money placeholder="0"></div>
+          <span class="hint">House, transport and other taxable allowances per month.</span>
+        </div>
+        <details class="more" style="margin:0 0 16px">
+          <summary>Pension &amp; insurance relief (optional)</summary>
+          <div>
+            <div class="field">
+              <label for="pension">Pension / provident fund contribution</label>
+              <div class="input"><span class="affix">KES</span><input id="pension" data-money placeholder="0"></div>
+              <span class="hint">Deducted before tax, up to KES 20,000 a month.</span>
+            </div>
+            <div class="field">
+              <label for="insurance">Life / health insurance premium</label>
+              <div class="input"><span class="affix">KES</span><input id="insurance" data-money placeholder="0"></div>
+              <span class="hint">15% relief, up to KES 5,000 a month.</span>
+            </div>
+          </div>
+        </details>
+        <div class="field">
+          <span class="label">Show figures</span>
+          <div class="choices inline">
+            <label class="choice"><input type="radio" name="period" value="monthly" checked><span>Per month</span></label>
+            <label class="choice"><input type="radio" name="period" value="annual"><span>Per year</span></label>
+          </div>
+        </div>
+        <div class="error" id="net-error" role="alert">Enter your basic salary.</div>
+      </form>
+
+      <!-- RAISE -->
+      <form id="form-raise" data-panel="raise" novalidate hidden>
+        <p style="color:var(--ink-2);font-size:15px;margin-bottom:16px">How much of a raise do you actually keep after tax and deductions?</p>
+        <div class="row-2">
+          <div class="field"><label for="r-cur">Current basic</label><div class="input"><span class="affix">KES</span><input id="r-cur" data-money value="50000"></div></div>
+          <div class="field"><label for="r-cur-b">Current allowances</label><div class="input"><span class="affix">KES</span><input id="r-cur-b" data-money placeholder="0"></div></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="r-new">New basic</label><div class="input"><span class="affix">KES</span><input id="r-new" data-money value="60000"></div></div>
+          <div class="field"><label for="r-new-b">New allowances</label><div class="input"><span class="affix">KES</span><input id="r-new-b" data-money placeholder="0"></div></div>
+        </div>
+        <div class="error" id="raise-error" role="alert">Enter at least your current or new basic salary.</div>
+      </form>
+
+      <!-- PROJECTION -->
+      <form id="form-projection" data-panel="projection" novalidate hidden>
+        <div class="field">
+          <label for="p-gross">Gross pay per month</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="p-gross" data-money value="50000"></div>
+          <div class="chips"><button type="button" class="chip" id="p-use" data-fill="p-gross" data-value="50000">Use gross from Net salary</button></div>
+        </div>
+        <div class="field">
+          <label for="p-years">Number of years</label>
+          <div class="input"><input id="p-years" data-money value="10"><span class="suffix">years</span></div>
+        </div>
+        <div class="error" id="projection-error" role="alert">Enter a gross pay and number of years.</div>
+      </form>
+
+      <!-- LOAN -->
+      <form id="form-loan" data-panel="loan" novalidate hidden>
+        <div class="field">
+          <label for="l-net">Net (take-home) pay per month</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="l-net" data-money value="40000"></div>
+          <div class="chips"><button type="button" class="chip" id="l-use" data-fill="l-net" data-value="40000">Use net from Net salary</button></div>
+        </div>
+        <div class="field">
+          <div class="range-head"><label for="l-commit">Share of pay for repayments</label><output id="l-commit-out">30%</output></div>
+          <input type="range" id="l-commit" min="10" max="60" step="5" value="30">
+          <span class="hint">Most lenders cap repayments at about a third to a half of net pay.</span>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="l-rate">Interest rate</label><div class="input"><input id="l-rate" data-money value="14"><span class="suffix">% p.a.</span></div></div>
+          <div class="field"><label for="l-years">Term</label><div class="input"><input id="l-years" data-money value="20"><span class="suffix">years</span></div></div>
+        </div>
+        <div class="error" id="loan-error" role="alert">Check the net pay, rate and term.</div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <!-- NET -->
+      <div data-result="net">
+        <div class="hero">
+          <div class="hero-label" id="n-label">Take-home pay per month</div>
+          <div class="hero-value" id="n-net">—</div>
+          <div class="hero-sub" id="n-sub"></div>
+        </div>
+        <div class="res-body">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">PAYE</div><div class="stat-value" id="n-paye">—</div></div>
+            <div class="stat"><div class="stat-label">All deductions</div><div class="stat-value" id="n-ded">—</div></div>
+            <div class="stat"><div class="stat-label">Gross pay</div><div class="stat-value" id="n-gross">—</div></div>
+            <div class="stat"><div class="stat-label">Cost to employer</div><div class="stat-value" id="n-emp">—</div></div>
+          </div>
+
+          <h3 class="section-title">Where your taxable income falls</h3>
+          <div class="bandbar" id="n-bar" aria-hidden="true"></div>
+          <div class="legend" id="n-legend"></div>
+
+          <h3 class="section-title">Payslip</h3>
+          <ul class="ledger" id="n-ledger"></ul>
+
+          <details class="more">
+            <summary>Employer's side</summary>
+            <div><ul class="ledger" id="n-employer"></ul></div>
+          </details>
+
+          <div class="share"></div>
+        </div>
+      </div>
+
+      <!-- RAISE -->
+      <div data-result="raise" hidden>
+        <div class="hero">
+          <div class="hero-label">Extra take-home per month</div>
+          <div class="hero-value" id="r-gain">—</div>
+          <div class="hero-sub" id="r-sub"></div>
+        </div>
+        <div class="res-body">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Net pay now</div><div class="stat-value" id="r-net-cur">—</div><div class="stat-sub" id="r-eff-cur"></div></div>
+            <div class="stat good"><div class="stat-label">Net pay after raise</div><div class="stat-value" id="r-net-new">—</div><div class="stat-sub" id="r-eff-new"></div></div>
+            <div class="stat wide"><div class="stat-label">Extra per year</div><div class="stat-value" id="r-year">—</div></div>
+          </div>
+          <h3 class="section-title">Where the raise goes</h3>
+          <ul class="ledger" id="r-ledger"></ul>
+          <div class="share"></div>
+        </div>
+      </div>
+
+      <!-- PROJECTION -->
+      <div data-result="projection" hidden>
+        <div class="hero">
+          <div class="hero-label" id="pr-label">Statutory contributions</div>
+          <div class="hero-value" id="pr-total">—</div>
+          <div class="hero-sub" id="pr-sub"></div>
+        </div>
+        <div class="res-body">
+          <table class="data">
+            <thead><tr><th>Contribution</th><th>Per month</th><th id="pr-th">Total</th></tr></thead>
+            <tbody id="pr-body"></tbody>
+          </table>
+          <p class="fineprint">Your share only, at today's rates and today's pay. Your employer adds the same again for NSSF and the Housing Levy.</p>
+          <div class="share"></div>
+        </div>
+      </div>
+
+      <!-- LOAN -->
+      <div data-result="loan" hidden>
+        <div class="hero">
+          <div class="hero-label">You could borrow about</div>
+          <div class="hero-value" id="lo-max">—</div>
+          <div class="hero-sub" id="lo-sub"></div>
+        </div>
+        <div class="res-body">
+          <ul class="ledger" id="lo-ledger"></ul>
+          <p class="fineprint">Reducing-balance loan with equal monthly payments. Lenders also look at your other debts, credit score and fees.</p>
+          <div class="share"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <div>
+        <h2>How it's worked out</h2>
+        <p>NSSF, SHIF and the Housing Levy come off your gross pay first, along with any pension contribution. PAYE is charged on what's left, using the monthly bands below. Then personal relief of KES 2,400 and any insurance relief are subtracted.</p>
+        <div class="formula">Up to 24,000          10%
+24,001 – 32,333        25%
+32,334 – 500,000       30%
+500,001 – 800,000      32.5%
+Above 800,000          35%</div>
+        <ul>
+          <li><strong>NSSF:</strong> 6% of pay up to KES 9,000 (Tier I) plus 6% of pay from 9,001 to 108,000 (Tier II). Maximum KES 6,480.</li>
+          <li><strong>SHIF:</strong> 2.75% of gross pay, minimum KES 300.</li>
+          <li><strong>Housing Levy:</strong> 1.5% of gross pay, matched by your employer.</li>
+        </ul>
+      </div>
+      <div class="faq">
+        <h2>Questions</h2>
+        <details><summary>Why is my PAYE zero?</summary><p>If the tax on your taxable income is less than the KES 2,400 personal relief, you pay no PAYE. That happens when taxable income is below about KES 24,000.</p></details>
+        <details><summary>Does pension reduce my tax?</summary><p>Yes. Contributions to a registered pension or provident fund are deducted before PAYE, up to KES 20,000 a month.</p></details>
+        <details><summary>What is insurance relief?</summary><p>15% of premiums you pay for qualifying life, education or health insurance, up to KES 5,000 a month. It is taken off the tax itself, not off your income.</p></details>
+        <details><summary>What does my employer pay?</summary><p>Your gross pay, plus a matching NSSF contribution and a matching 1.5% Housing Levy. The “Employer's side” section shows the total.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

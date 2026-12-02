@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>M-Shwari Loan Calculator · Compare KCB M-PESA, Timiza &amp; Tala · Hesabu</title>
+  <meta name="description" content="Work out the real cost of an M-Shwari loan, with the 7.5% facility fee and excise duty, and compare it with KCB M-PESA, Timiza and Tala.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101211" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="M-Shwari & Mobile Loan Calculator">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/calc/loans.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div class="calc-head">
+    <div class="crumb"><a href="./">Calculators</a> / Money &amp; loans</div>
+    <h1>Mobile loans</h1>
+    <p class="lede">What an M-Shwari, KCB M-PESA, Timiza or Tala loan really costs: how much you'll get, what you'll repay and when it's due.</p>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel inputs" aria-label="Inputs">
+      <div class="tabs" role="tablist">
+        <button class="tab" data-tab="mshwari">M-Shwari</button>
+        <button class="tab" data-tab="kcb">KCB M-PESA</button>
+        <button class="tab" data-tab="timiza">Timiza</button>
+        <button class="tab" data-tab="tala">Tala</button>
+        <button class="tab" data-tab="compare">Compare all</button>
+      </div>
+
+      <form id="form-loan" novalidate>
+        <div class="field">
+          <label for="amount">Loan amount</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="amount" data-money value="5000"></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="amount" data-value="1000">1,000</button>
+            <button type="button" class="chip" data-fill="amount" data-value="5000" aria-pressed="true">5,000</button>
+            <button type="button" class="chip" data-fill="amount" data-value="10000">10,000</button>
+            <button type="button" class="chip" data-fill="amount" data-value="20000">20,000</button>
+            <button type="button" class="chip" data-fill="amount" data-value="50000">50,000</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="date">Date you borrow</label>
+          <div class="input"><input id="date" type="date"></div>
+        </div>
+        <div id="tala-fields" hidden>
+          <div class="row-2">
+            <div class="field"><label for="tala-rate">Tala daily rate</label><div class="input"><input id="tala-rate" data-money value="0.6"><span class="suffix">%/day</span></div></div>
+            <div class="field"><label for="tala-days">Tala term</label><div class="input"><input id="tala-days" data-money value="30"><span class="suffix">days</span></div></div>
+          </div>
+          <span class="hint" style="display:block;font-size:13px;color:var(--ink-3);margin-top:-6px">Tala's rate depends on your offer, usually 0.3% to 0.6% a day, for 1 to 61 days.</span>
+        </div>
+        <div class="error" id="loan-error" role="alert">Enter a loan amount and date.</div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <div data-result="mshwari"><div class="hero"><div class="hero-label">Repay M-Shwari</div><div class="hero-value" id="mshwari-hero">—</div><div class="hero-sub" id="mshwari-sub"></div></div>
+        <div class="res-body"><div class="stats" id="mshwari-stats"></div><h3 class="section-title">Breakdown</h3><ul class="ledger" id="mshwari-ledger"></ul><p class="fineprint">7.5% facility fee for 30 days. 20% excise duty on the fee is taken from the amount you receive.</p><div class="share"></div></div></div>
+
+      <div data-result="kcb" hidden><div class="hero"><div class="hero-label">Repay KCB M-PESA</div><div class="hero-value" id="kcb-hero">—</div><div class="hero-sub" id="kcb-sub"></div></div>
+        <div class="res-body"><div class="stats" id="kcb-stats"></div><h3 class="section-title">Breakdown</h3><ul class="ledger" id="kcb-ledger"></ul><p class="fineprint">9.06% facility fee for 30 days. You receive the full loan amount.</p><div class="share"></div></div></div>
+
+      <div data-result="timiza" hidden><div class="hero"><div class="hero-label">Repay Timiza</div><div class="hero-value" id="timiza-hero">—</div><div class="hero-sub" id="timiza-sub"></div></div>
+        <div class="res-body"><div class="stats" id="timiza-stats"></div><h3 class="section-title">Breakdown</h3><ul class="ledger" id="timiza-ledger"></ul><p class="fineprint">8.75% access fee for 30 days. 20% excise duty on the fee is taken from the amount you receive.</p><div class="share"></div></div></div>
+
+      <div data-result="tala" hidden><div class="hero"><div class="hero-label">Repay Tala</div><div class="hero-value" id="tala-hero">—</div><div class="hero-sub" id="tala-sub"></div></div>
+        <div class="res-body"><div class="stats" id="tala-stats"></div><h3 class="section-title">Breakdown</h3><ul class="ledger" id="tala-ledger"></ul><p class="fineprint">Interest = daily rate × amount × days.</p><div class="share"></div></div></div>
+
+      <div data-result="compare" hidden><div class="hero"><div class="hero-label">Cheapest option</div><div class="hero-value" id="cmp-hero">—</div><div class="hero-sub" id="cmp-sub"></div></div>
+        <div class="res-body"><h3 class="section-title">Ranked by total cost</h3><ul class="rank" id="cmp-list"></ul><p class="fineprint">Cost includes fees, interest and excise duty. Your actual limit and rate depend on each lender's offer to you.</p><div class="share"></div></div></div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <div>
+        <h2>How the costs work</h2>
+        <ul>
+          <li><strong>M-Shwari:</strong> 7.5% facility fee. Excise duty of 20% of that fee is taken off what you receive. Repay the loan plus the fee within 30 days.</li>
+          <li><strong>KCB M-PESA:</strong> 9.06% facility fee. You receive the full amount and repay it plus the fee within 30 days.</li>
+          <li><strong>Timiza:</strong> 8.75% access fee, with 20% excise duty taken off what you receive. 30 days.</li>
+          <li><strong>Tala:</strong> a daily interest rate on your offer, for the number of days you choose.</li>
+        </ul>
+      </div>
+      <div class="faq">
+        <h2>Questions</h2>
+        <details><summary>Why do I receive less than I borrowed on M-Shwari?</summary><p>Excise duty on the facility fee is deducted up front. On KES 5,000 the fee is KES 375 and the excise is KES 75, so KES 4,925 reaches your M-PESA.</p></details>
+        <details><summary>What if I repay late?</summary><p>Late repayment can add fees, lower your limit and get you listed with a credit reference bureau. Always check your lender's terms.</p></details>
+        <details><summary>Which is cheapest?</summary><p>For a 30-day loan, M-Shwari usually costs the least of the four. Use “Compare all” to check with your own amount and your Tala rate.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

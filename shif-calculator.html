@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SHIF Calculator Kenya 2026 (2.75%, KES 300 minimum) · Hesabu</title>
+  <meta name="description" content="Calculate your SHIF (Social Health Insurance Fund) contribution: 2.75% of monthly income with a KES 300 minimum. Monthly, yearly and effective rate.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101211" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="SHIF Calculator Kenya 2026">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/calc/shif.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div class="calc-head">
+    <div class="crumb"><a href="./">Calculators</a> / Pay &amp; tax</div>
+    <h1>SHIF contribution</h1>
+    <p class="lede">What you pay to the Social Health Insurance Fund: 2.75% of your monthly income, never less than KES 300.</p>
+    <span class="updated">Current SHA rates</span>
+  </div>
+
+  <div class="calc-grid">
+    <section class="panel inputs" aria-label="Inputs">
+      <form id="form-shif" novalidate>
+        <div class="field">
+          <label for="income">Monthly income</label>
+          <div class="input input-lg"><span class="affix">KES</span><input id="income" data-money value="30000"></div>
+          <div class="chips">
+            <button type="button" class="chip" data-fill="income" data-value="5000">5,000</button>
+            <button type="button" class="chip" data-fill="income" data-value="10000">10,000</button>
+            <button type="button" class="chip" data-fill="income" data-value="30000" aria-pressed="true">30,000</button>
+            <button type="button" class="chip" data-fill="income" data-value="50000">50,000</button>
+            <button type="button" class="chip" data-fill="income" data-value="100000">100,000</button>
+          </div>
+          <span class="hint">Gross salary if you're employed. Self-employed people use their assessed or declared income.</span>
+        </div>
+        <div class="error" id="shif-error" role="alert">Enter your monthly income.</div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-live="polite" aria-label="Results">
+      <div class="hero">
+        <div class="hero-label">SHIF per month</div>
+        <div class="hero-value" id="s-month">—</div>
+        <div class="hero-sub" id="s-sub"></div>
+      </div>
+      <div class="res-body">
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Per year</div><div class="stat-value" id="s-year">—</div></div>
+          <div class="stat"><div class="stat-label">Effective rate</div><div class="stat-value" id="s-eff">—</div></div>
+        </div>
+        <h3 class="section-title">Breakdown</h3>
+        <ul class="ledger" id="s-ledger"></ul>
+        <p class="fineprint">The KES 300 minimum applies to incomes below KES 10,909.09 (300 ÷ 2.75%).</p>
+        <div class="share"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <div>
+        <h2>How it's worked out</h2>
+        <div class="formula">Standard = income × 2.75%
+You pay  = the larger of standard and KES 300</div>
+        <p style="margin-top:12px">For employees, SHIF is deducted from gross pay and lowers your taxable income for PAYE.</p>
+      </div>
+      <div class="faq">
+        <h2>Questions</h2>
+        <details><summary>What is the minimum SHIF contribution?</summary><p>KES 300 a month. If 2.75% of your income comes to less than that, you pay KES 300.</p></details>
+        <details><summary>Why is my effective rate above 2.75%?</summary><p>On low incomes the KES 300 minimum is more than 2.75%, so the share of income you pay goes up.</p></details>
+        <details><summary>Is there a maximum?</summary><p>No. SHIF has no upper cap, so it's 2.75% of all your income.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>
