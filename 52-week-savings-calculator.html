@@ -39,13 +39,13 @@
         <div class="field">
           <span class="label">Start from</span>
           <div class="choices inline">
-            <label class="choice"><input type="radio" name="mode" value="base" checked><span>A weekly amount<small>Week 1 = this, week 2 = double…</small></span></label>
+            <label class="choice"><input type="radio" name="mode" value="base" checked><span>A weekly amount<small>You pick the weekly step, e.g. KES 100</small></span></label>
             <label class="choice"><input type="radio" name="mode" value="goal"><span>A savings goal<small>We work out week 1 for you</small></span></label>
           </div>
         </div>
 
         <div class="field" id="field-base">
-          <label for="base">Week 1 amount</label>
+          <label for="base" id="base-label">Week 1 amount</label>
           <div class="input input-lg"><span class="affix">KES</span><input id="base" data-money value="100"></div>
           <div class="chips">
             <button type="button" class="chip" data-fill="base" data-value="50">50</button>
@@ -54,7 +54,7 @@
             <button type="button" class="chip" data-fill="base" data-value="500">500</button>
             <button type="button" class="chip" data-fill="base" data-value="1000">1,000</button>
           </div>
-          <span class="hint">Each week you save one more of this amount: week 2 is 2×, week 52 is 52×.</span>
+          <span class="hint" id="base-hint">Each week you save one more of this amount: week 2 is 2×, week 52 is 52×.</span>
         </div>
 
         <div class="field" id="field-goal" hidden>
@@ -68,6 +68,15 @@
             <button type="button" class="chip" data-fill="goal" data-value="1000000">1,000,000</button>
           </div>
           <span class="hint">The challenge always adds up to 1,378 × your week 1 amount.</span>
+        </div>
+
+        <div class="field">
+          <span class="label">Order</span>
+          <div class="choices inline">
+            <label class="choice"><input type="radio" name="order" value="up" checked><span>Start small<small id="order-up-eg">100, 200, 300 … 5,200</small></span></label>
+            <label class="choice"><input type="radio" name="order" value="down"><span>Start big (reverse)<small id="order-down-eg">5,200, 5,100 … 100</small></span></label>
+          </div>
+          <span class="hint">Same total either way. Starting big gets the hardest weeks done while you're most motivated, and the money earns interest for longer.</span>
         </div>
 
         <div class="error" id="plan-error" role="alert">Enter an amount greater than zero.</div>
@@ -114,7 +123,7 @@
             <div class="stat"><div class="stat-label">Week 1 deposit</div><div class="stat-value" id="p-min">—</div></div>
             <div class="stat"><div class="stat-label">Week 52 deposit</div><div class="stat-value" id="p-max">—</div></div>
             <div class="stat"><div class="stat-label">Average per week</div><div class="stat-value" id="p-avg">—</div></div>
-            <div class="stat"><div class="stat-label">Halfway (week 26)</div><div class="stat-value" id="p-half">—</div><div class="stat-sub" id="p-half-sub"></div></div>
+            <div class="stat"><div class="stat-label">Saved by week 26</div><div class="stat-value" id="p-half">—</div><div class="stat-sub" id="p-half-sub"></div></div>
           </div>
 
           <h3 class="section-title">Month by month</h3>
@@ -172,8 +181,8 @@ Stepped month = week 1 × (sum of that month's week numbers)</div>
       </div>
       <div class="faq">
         <h2>Questions</h2>
-        <details><summary>Why does the stepped plan get bigger each month?</summary><p>It copies the challenge: later weeks are bigger, so later months are bigger. It starts very easy, but month 12 is about 25 times month 1. If a big December deposit worries you, use the equal amount.</p></details>
-        <details><summary>Can I do the challenge in reverse?</summary><p>Yes. Start with the week 52 amount and work down. The total is the same, and you make the biggest deposits early while you're keen. The monthly equal amount is the same too.</p></details>
+        <details><summary>Why does the stepped plan change so much from month to month?</summary><p>It copies the challenge. When you start small, later weeks are bigger, so month 12 is about 25 times month 1. In reverse it is the other way round: month 1 is the biggest. If either worries you, use the equal amount.</p></details>
+        <details><summary>Should I start small or start big?</summary><p>The total is the same. Starting small is easy at first but gets hard near the end of the year, which is often when school fees and holiday spending arrive. Starting big (choose “Start big” above) means the toughest weeks come first while you're keen, and your money spends longer earning interest. The equal monthly amount is the same either way.</p></details>
         <details><summary>Where should I keep the money?</summary><p>Somewhere you can't easily spend it but that still earns something, such as a money market fund, Ziidi or a locked savings account. Use the “Earn interest on it” tab to estimate what it could earn.</p></details>
         <details><summary>What if I miss a week?</summary><p>Add it to the next deposit, or pick any unticked week you can afford that day. What matters is that all 52 amounts get saved.</p></details>
       </div>

@@ -10,6 +10,10 @@
 
   let lastTotal = 137800;
   let lastBase = 100;
+  let lastReverse = false;
+
+  /** Deposit for week w (1–52). Reverse order starts at 52× and steps down. */
+  const deposit = (base, w, reverse) => base * (reverse ? WEEKS + 1 - w : w);
 
   /** Round a monthly figure up to a friendly payday amount. */
   function friendlyRoundUp(n) {
@@ -22,6 +26,12 @@
     document.getElementById('field-base').hidden = mode !== 'base';
     document.getElementById('field-goal').hidden = mode !== 'goal';
 
+    const reverse = radio('order') === 'down';
+    set('base-label', reverse ? 'Step amount (your smallest deposit)' : 'Week 1 amount');
+    set('base-hint', reverse
+      ? 'Week 1 is 52× this amount, and each week you save this much less. Week 52 is just this amount.'
+      : 'Each week you save one more of this amount: week 2 is 2×, week 52 is 52×.');
+
     let base, total;
     if (mode === 'goal') {
       const goal = val('goal');
@@ -30,20 +40,28 @@
       base = goal / FACTOR;
     } else {
       base = val('base');
-      if (base === null || base <= 0) return showError('plan-error', true, 'Enter a week 1 amount greater than zero.');
+      if (base === null || base <= 0) return showError('plan-error', true, 'Enter an amount greater than zero.');
       total = base * FACTOR;
     }
     showError('plan-error', false);
-    lastTotal = total; lastBase = base;
+    lastTotal = total; lastBase = base; lastReverse = reverse;
+
+    // Example sequences on the order choices
+    const eg = n => money(base * n, base * n % 1 ? 2 : 0);
+    set('order-up-eg', eg(1) + ', ' + eg(2) + ', ' + eg(3) + ' … ' + eg(52));
+    set('order-down-eg', eg(52) + ', ' + eg(51) + ' … ' + eg(1));
+
+    const first = deposit(base, 1, reverse), last = deposit(base, WEEKS, reverse);
 
     const monthly = total / 12;
     const avgWeek = total / WEEKS;
-    const half = base * 26 * 27 / 2;
+    let half = 0;
+    for (let w = 1; w <= 26; w++) half += deposit(base, w, reverse);
 
     hero('p-total', total);
-    set('p-sub', mode === 'goal'
-      ? 'Start with ' + kes(base) + ' in week 1 and add ' + kes(base) + ' more each week.'
-      : 'Starting with ' + kes(base) + ' and adding ' + kes(base) + ' more each week.');
+    set('p-sub', reverse
+      ? 'Start with ' + kes(first) + ' in week 1 and save ' + kes(base) + ' less each week, down to ' + kes(last) + '.'
+      : 'Start with ' + kes(first) + ' in week 1 and save ' + kes(base) + ' more each week, up to ' + kes(last) + '.');
 
     // Monthly callout
     set('p-monthly', kes(monthly));
@@ -54,11 +72,11 @@
     note.push('That is about ' + kes(total / 365, 0) + ' a day.');
     set('p-monthly-note', note.join(' '));
 
-    set('p-min', kes(base));
-    set('p-max', kes(base * WEEKS));
+    set('p-min', kes(first));
+    set('p-max', kes(last));
     set('p-avg', kes(avgWeek));
     set('p-half', kes(half));
-    set('p-half-sub', Math.round(half / total * 100) + '% of the goal. The second half is bigger.');
+    set('p-half-sub', Math.round(half / total * 100) + '% of the goal. ' + (reverse ? 'The hardest weeks are behind you.' : 'The second half is bigger.'));
 
     // Month-by-month
     let week = 0, runStep = 0, runEq = 0;
@@ -66,10 +84,9 @@
     let rows = '';
     MONTH_WEEKS.forEach((n, i) => {
       const from = week + 1, to = week + n;
-      let sumWeeks = 0;
-      for (let w = from; w <= to; w++) sumWeeks += w;
+      let stepped = 0;
+      for (let w = from; w <= to; w++) stepped += deposit(base, w, reverse);
       week = to;
-      const stepped = base * sumWeeks;
       const equal = i === 11 ? Math.round((total - eq * 11) * 100) / 100 : eq;
       runStep += stepped; runEq += equal;
       rows += '<tr><td>Month ' + (i + 1) + '</td><td>' + from + '–' + to + '</td><td>' + money(equal) + '</td><td>' + money(stepped) + '</td><td>' + money(runStep) + '</td></tr>';
@@ -79,9 +96,10 @@
       '</tbody><tfoot><tr><td>Total</td><td></td><td>' + money(runEq) + '</td><td>' + money(runStep) + '</td><td></td></tr></tfoot>');
 
     // Weekly
-    let wrows = '';
+    let wrows = '', run = 0;
     for (let w = 1; w <= WEEKS; w++) {
-      const dep = base * w, run = base * w * (w + 1) / 2;
+      const dep = deposit(base, w, reverse);
+      run += dep;
       wrows += '<tr' + (w === 26 || w === 52 ? ' class="hl"' : '') + '><td>Week ' + w + '</td><td>' + money(dep) + '</td><td>' + money(run) + '</td></tr>';
     }
     html('p-weeks', '<thead><tr><th>Week</th><th>Deposit</th><th>Saved so far</th></tr></thead><tbody>' + wrows + '</tbody>');
@@ -92,8 +110,8 @@
 
     peek('plan', 'Monthly to reach ' + kes(total, 0), kes(monthly));
     share('plan', [
-      '52-week savings challenge',
-      'Week 1: ' + kes(base) + ' → week 52: ' + kes(base * WEEKS),
+      '52-week savings challenge' + (reverse ? ' (reverse)' : ''),
+      'Week 1: ' + kes(first) + ' → week 52: ' + kes(last),
       'Total after 52 weeks: ' + kes(total),
       '',
       'Paid monthly? Save ' + kes(monthly) + ' every month to reach the same total' + (extra >= 1 ? ' (or ' + kes(rounded, 0) + ' rounded up).' : '.')
@@ -122,9 +140,11 @@
 
     // Interest earned while doing the challenge: each weekly deposit earns until week 52.
     let during = 0;
-    for (let w = 1; w <= WEEKS; w++) during += (lastBase * w) * (rate / 100) * ((WEEKS - w) * 7) / days;
+    for (let w = 1; w <= WEEKS; w++) during += deposit(lastBase, w, lastReverse) * (rate / 100) * ((WEEKS - w) * 7) / days;
     set('i-ch-title', 'About ' + kes(during, 0) + ' extra');
-    set('i-ch-note', 'If you put each weekly deposit of your ' + kes(lastTotal, 0) + ' challenge into an account paying ' + rate + '%, this is roughly what it earns by week 52. Most of the money arrives late in the year, so it earns less than a full year on the total.');
+    set('i-ch-note', 'If you put each weekly deposit of your ' + kes(lastTotal, 0) + ' challenge into an account paying ' + rate + '%, this is roughly what it earns by week 52. ' + (lastReverse
+      ? 'Starting big puts most of the money in early, so it earns far more than starting small.'
+      : 'Most of the money arrives late in the year, so it earns less than a full year on the total. Starting big would earn more.'));
 
     peek('interest', 'Interest in a year', kes(yearly));
     share('interest', [
