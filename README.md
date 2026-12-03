@@ -55,3 +55,13 @@ Rates live at the top of each calculator file:
 To add a calculator, create the page, add its logic file, and add an entry to `CALCS` in `assets/js/core.js`. It then appears on the home page, in the menu and in the footer.
 
 Results are estimates for planning only.
+
+## Releasing changes (cache busting)
+
+GitHub Pages lets browsers cache files for about 10 minutes, so a visitor can get a new page with an old script. Every CSS and JS link carries a `?v=` version. After changing any CSS or JS, bump it on every page before you push:
+
+```sh
+V=$(date +%Y%m%d%H%M); for f in *.html; do sed -i '' -E "s#(href|src)=\"(assets/(css|js)/[^\"?]+\.(css|js))(\?v=[0-9]+)?\"#\1=\"\2?v=$V\"#g" "$f"; done
+```
+
+(On Linux, use `sed -i` instead of `sed -i ''`.)
